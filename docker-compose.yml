@@ -1,0 +1,17 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes: [redis-data:/data]
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      ENABLE_EVAL: "true"
+      WEBHOOK_SECRET: whsec_aiopen_r2_test
+      ADMIN_EMAIL: admin@tomato.local
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-please}
+    depends_on: [redis]
+volumes:
+  redis-data:

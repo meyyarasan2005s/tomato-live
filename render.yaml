@@ -1,0 +1,26 @@
+services:
+  - type: keyvalue
+    name: tomato-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+  - type: web
+    name: tomato-live
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: REDIS_URL
+        fromService: {type: keyvalue, name: tomato-redis, property: connectionString}
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        value: whsec_aiopen_r2_test
+      - key: ENABLE_EVAL
+        value: "true"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

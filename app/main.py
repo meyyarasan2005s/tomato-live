@@ -362,6 +362,19 @@ async def on_crash(request, exc):
     return JSONResponse(ApiError(500, "INTERNAL_ERROR", "Something went wrong").body(), 500)
 
 
+DEMO_PASSWORD = "demo-pass-123"
+
+
+async def seed_demo():
+    """One public login per non-admin role, recreated at startup if Redis lost its data."""
+    for role in ("customer", "restaurant", "rider"):
+        key = f"email:{role}@demo.tomato"
+        if not await r("GET", key):
+            uid = await create_user(role, "demo", (12.9716, 77.5946) if role == "restaurant" else None,
+                                    password=auth.hash_password(DEMO_PASSWORD))
+            await r("SET", key, uid, "NX")
+
+
 @contextlib.asynccontextmanager
 async def lifespan(app):
     secret = config.JWT_SECRET
@@ -374,6 +387,8 @@ async def lifespan(app):
         if not await r("GET", key):
             uid = await create_user("admin", password=auth.hash_password(config.ADMIN_PASSWORD))
             await r("SET", key, uid, "NX")
+    if config.SEED_DEMO:
+        await seed_demo()
     tasks = [asyncio.create_task(hub.run())]
     await asyncio.wait_for(hub.ready.wait(), 10)
     if config.RUN_WORKER:

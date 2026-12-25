@@ -19,7 +19,40 @@ python scripts/simulate.py --riders 100 --orders 200        # G2
 python scripts/simulate.py --riders 100 --orders 300 --duration 120
 ```
 
+## Test logins
+
+Password for all three: `demo-pass-123` (public demo data, created when `SEED_DEMO` is on).
+
+| Role | Email |
+|---|---|
+| Customer | `customer@demo.tomato` |
+| Restaurant | `restaurant@demo.tomato` |
+| Rider | `rider@demo.tomato` |
+
+Use `POST /api/auth/login`, then paste the token into **Authorize** on `/docs`.
+The admin account comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Example settings: `.env.example`.
+
+## Feature status
+
+| Item | Status |
+|---|---|
+| M1 auth and roles, M2 order states, M3 rider locations | Done, automated tests |
+| M4 dispatch, M5 live tracking, M6 payment webhook | Done, automated tests |
+| M7 support assistant | Rules-based without an API key; the model path is tested only with a stub |
+| G1 race tests, G2 simulator | Done |
+| Batching, surge-aware, rate limiting | Done (basic) |
+| Frontend | Not built (optional) |
+
+## AI usage log
+
+| Who | What |
+|---|---|
+| Claude (Anthropic) | Wrote the application code, tests, simulator, deployment files and documentation from the problem statement, and ran the tests and load runs |
+| Author | Set up Docker, ran the app and a 200-order simulation locally, published the repository |
+
 ## Architecture
+
+See also [ARCHITECTURE.md](ARCHITECTURE.md) for the data model and trade-offs.
 
 ```mermaid
 flowchart LR
@@ -136,6 +169,7 @@ Delay reasons for ops are rule-based from timestamps (`app/delays.py`).
 | `JWT_SECRET` | random, stored in Redis |
 | `WEBHOOK_SECRET` | `whsec_aiopen_r2_test` |
 | `ENABLE_EVAL` | `false`. When true, anyone can mint test actors |
+| `SEED_DEMO` | same as `ENABLE_EVAL` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | unset (no admin) |
 | `OFFER_TIMEOUT_S` / `OFFLINE_AFTER_S` | 30 / 60 |
 | `DISPATCH_RADIUS_M` | 5000 |

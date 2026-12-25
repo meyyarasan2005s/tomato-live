@@ -231,3 +231,9 @@ def test_llm_tool_loop(monkeypatch):
 
     assert asyncio.run(support.llm_answer(Box(), "where?", "o1")) == "Your order is being prepared."
     assert "tool_result" in sent[1] and "ACCEPTED" in sent[1]
+
+
+def test_demo_logins(client):
+    for role in ("customer", "restaurant", "rider"):
+        res = client.post("/api/auth/login", json={"email": f"{role}@demo.tomato", "password": "demo-pass-123"})
+        assert res.status_code == 200 and res.json()["role"] == role

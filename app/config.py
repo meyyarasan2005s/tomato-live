@@ -15,6 +15,7 @@ JWT_SECRET = os.getenv("JWT_SECRET", "")
 WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET", "whsec_aiopen_r2_test")
 WEBHOOK_TOLERANCE_S = _num("WEBHOOK_TOLERANCE_S", 300)
 ENABLE_EVAL = _bool("ENABLE_EVAL")
+SEED_DEMO = _bool("SEED_DEMO", ENABLE_EVAL)  # public demo logins listed in the README
 RUN_WORKER = _bool("RUN_WORKER", True)
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
